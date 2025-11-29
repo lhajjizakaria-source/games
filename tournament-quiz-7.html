@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Tournament Quiz - Second Bac</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .setup-screen, .tournament-screen, .battle-screen {
+            display: none;
+        }
+
+        .setup-screen.active, .tournament-screen.active, .battle-screen.active {
+            display: block;
+        }
+
+        .tournament-screen.active {
+            padding-bottom: 100px;
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab.active {
+            border-bottom-color: white;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .question-manager {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .question-list {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .question-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: all 0.2s;
+        }
+
+        .question-item:hover {
+            background: #e8eaf6;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .question-topic {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .edit-btn { color: #2196F3; }
+        .delete-btn { color: #f44336; }
+
+        .question-text-display {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .options-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .option-display {
+            padding: 6px 10px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .option-display.correct {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .question-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #555;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .filter-bar select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .search-box {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .tournament-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(102, 126, 234, 0.98) 0%, rgba(102, 126, 234, 0.95) 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .tournament-controls .btn {
+            margin: 0 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .bracket-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 30px;
+            overflow-x: auto;
+            padding: 20px 0;
+        }
+
+        .round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            min-width: 200px;
+        }
+
+        .round-title {
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .match {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .match.active {
+            border-color: #667eea;
+            background: #e8eaf6;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .player {
+            padding: 8px;
+            margin: 3px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #ddd;
+        }
+
+        .player.winner {
+            border-left-color: #4CAF50;
+            font-weight: bold;
+            background: #e8f5e9;
+        }
+
+        .player.loser {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .battle-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 60px;
+            padding-bottom: 100px;
+            position: relative;
+        }
+
+        .vs-divider {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50%;
+            font-size: 2em;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 10;
+            border: 4px solid white;
+        }
+
+        .contestant {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .contestant h3 {
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+
+        .question-card {
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background: #e8eaf6;
+            border-color: #667eea;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .battle-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(102, 126, 234, 0.98) 0%, rgba(102, 126, 234, 0.95) 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .winner-announcement {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            font-size: 2em;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .trophy {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .battle-area {
+                grid-template-columns: 1fr;
+                margin-top: 20px;
+            }
+            
+            .vs-divider {
+                position: relative;
+                top: 0;
+                margin: 20px auto;
+                transform: none;
+            }
+            
+            .bracket-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+        }
+
+        .topic-badge {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 English Tournament Quiz 🏆</h1>
+        <div class="subtitle">Prepared by Zakaria El Hajji</div>
+
+        <!-- Setup Screen -->
+        <div class="setup-screen active">
+            <div class="tab-container">
+                <button class="tab active" onclick="switchTab('students')">👥 Students Setup</button>
+                <button class="tab" onclick="switchTab('questions')">📝 Manage Questions</button>
+            </div>
+
+            <!-- Students Tab -->
+            <div id="studentsTab" class="tab-content active">
+                <div class="card">
+                    <h2 style="margin-bottom: 20px; color: #667eea;">Setup Tournament</h2>
+                    <div class="input-section">
+                        <label>Enter Student Names (one per line):</label>
+                        <textarea id="studentInput" placeholder="Ahmed&#10;Fatima&#10;Youssef&#10;Sarah&#10;Mohamed&#10;Nadia&#10;Hassan&#10;Amina"></textarea>
+                        <p style="margin-top: 8px; color: #666; font-size: 0.9em;">
+                            Note: Enter any number of students (2 or more). If odd, the last student plays alone.
+                        </p>
+                    </div>
+                    <button class="btn" onclick="startTournament()">Start Tournament</button>
+                </div>
+            </div>
+
+            <!-- Questions Tab -->
+            <div id="questionsTab" class="tab-content">
+                <div class="question-manager">
+                    <h2 style="margin-bottom: 20px; color: #667eea;">Question Database Manager</h2>
+                    
+                    <!-- Statistics -->
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalQuestions">0</div>
+                            <div class="stat-label">Total Questions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalTopics">0</div>
+                            <div class="stat-label">Topics Covered</div>
+                        </div>
+                    </div>
+
+                    <!-- Add New Question Form -->
+                    <div id="questionForm" class="question-form" style="display: none;">
+                        <h3 style="margin-bottom: 15px; color: #667eea;">
+                            <span id="formTitle">Add New Question</span>
+                        </h3>
+                        <div class="form-group">
+                            <label>Topic:</label>
+                            <select id="questionTopic">
+                                <option value="Phrasal Verbs">Phrasal Verbs</option>
+                                <option value="Past Perfect">Past Perfect</option>
+                                <option value="Simple Past">Simple Past</option>
+                                <option value="Cause/Effect">Cause/Effect</option>
+                                <option value="Gerund/Infinitive">Gerund/Infinitive</option>
+                                <option value="Compound Adjectives">Compound Adjectives</option>
+                                <option value="Collocations">Collocations</option>
+                                <option value="Prefixes">Prefixes</option>
+                                <option value="Education">Education</option>
+                                <option value="Gifts of Youth">Gifts of Youth</option>
+                                <option value="Cultural Values">Cultural Values</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Question:</label>
+                            <textarea id="questionText" rows="3" placeholder="Enter your question here..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Options:</label>
+                            <div class="options-grid">
+                                <input type="text" id="option0" placeholder="Option 1">
+                                <input type="text" id="option1" placeholder="Option 2">
+                                <input type="text" id="option2" placeholder="Option 3">
+                                <input type="text" id="option3" placeholder="Option 4">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Correct Answer (0-3):</label>
+                            <select id="correctAnswer">
+                                <option value="0">Option 1</option>
+                                <option value="1">Option 2</option>
+                                <option value="2">Option 3</option>
+                                <option value="3">Option 4</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn-secondary" onclick="cancelQuestionForm()">Cancel</button>
+                            <button class="btn" onclick="saveQuestion()">Save Question</button>
+                        </div>
+                    </div>
+
+                    <!-- Filter and Search -->
+                    <div class="filter-bar">
+                        <select id="topicFilter" onchange="filterQuestions()">
+                            <option value="all">All Topics</option>
+                        </select>
+                        <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search questions..." oninput="filterQuestions()">
+                        <button class="btn" onclick="showAddQuestionForm()">+ Add Question</button>
+                    </div>
+
+                    <!-- Question List -->
+                    <div class="question-list" id="questionList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tournament Bracket Screen -->
+        <div class="tournament-screen">
+            <div class="card">
+                <h2 style="margin-bottom: 20px; color: #667eea; text-align: center;">Tournament Bracket</h2>
+                <div id="bracketContainer" class="bracket-container"></div>
+            </div>
+            <div class="tournament-controls">
+                <button class="btn" onclick="startNextBattle()" id="nextBattleBtn">Start Next Battle</button>
+                <button class="btn" onclick="resetTournament()" style="background: #666;">Reset Tournament</button>
+            </div>
+        </div>
+
+        <!-- Battle Screen -->
+        <div class="battle-screen">
+            <div class="card">
+                <h2 style="margin-bottom: 10px; color: #667eea; text-align: center;" id="roundTitle">Round 1</h2>
+                <div class="battle-area" id="battleArea"></div>
+                <div class="battle-controls">
+                    <button class="btn" onclick="submitAnswers()" id="submitBtn">Submit Answers</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editingQuestionIndex = -1;
+        let filteredQuestions = [];
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            if (tabName === 'students') {
+                document.getElementById('studentsTab').classList.add('active');
+            } else if (tabName === 'questions') {
+                document.getElementById('questionsTab').classList.add('active');
+                initializeQuestionManager();
+            }
+        }
+
+        // Initialize question manager
+        function initializeQuestionManager() {
+            updateStatistics();
+            populateTopicFilter();
+            renderQuestionList();
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            document.getElementById('totalQuestions').textContent = questions.length;
+            const topics = [...new Set(questions.map(q => q.topic))];
+            document.getElementById('totalTopics').textContent = topics.length;
+        }
+
+        // Populate topic filter
+        function populateTopicFilter() {
+            const topics = [...new Set(questions.map(q => q.topic))].sort();
+            const filter = document.getElementById('topicFilter');
+            filter.innerHTML = '<option value="all">All Topics</option>';
+            topics.forEach(topic => {
+                filter.innerHTML += `<option value="${topic}">${topic}</option>`;
+            });
+        }
+
+        // Filter questions
+        function filterQuestions() {
+            const topicFilter = document.getElementById('topicFilter').value;
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+
+            filteredQuestions = questions.filter(q => {
+                const matchesTopic = topicFilter === 'all' || q.topic === topicFilter;
+                const matchesSearch = q.question.toLowerCase().includes(searchTerm) ||
+                                     q.options.some(opt => opt.toLowerCase().includes(searchTerm));
+                return matchesTopic && matchesSearch;
+            });
+
+            renderQuestionList();
+        }
+
+        // Render question list
+        function renderQuestionList() {
+            const listToRender = filteredQuestions.length > 0 || 
+                                document.getElementById('searchBox').value || 
+                                document.getElementById('topicFilter').value !== 'all'
+                                ? filteredQuestions 
+                                : questions;
+
+            const container = document.getElementById('questionList');
+            container.innerHTML = '';
+
+            if (listToRender.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No questions found</p>';
+                return;
+            }
+
+            listToRender.forEach((q, index) => {
+                const actualIndex = questions.indexOf(q);
+                const div = document.createElement('div');
+                div.className = 'question-item';
+                div.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-topic">${q.topic}</span>
+                        <div class="question-actions">
+                            <button class="icon-btn edit-btn" onclick="editQuestion(${actualIndex})" title="Edit">✏️</button>
+                            <button class="icon-btn delete-btn" onclick="deleteQuestion(${actualIndex})" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="question-text-display">${q.question}</div>
+                    <div class="options-display">
+                        ${q.options.map((opt, i) => `
+                            <div class="option-display ${i === q.answer ? 'correct' : ''}">${opt}</div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Show add question form
+        function showAddQuestionForm() {
+            editingQuestionIndex = -1;
+            document.getElementById('formTitle').textContent = 'Add New Question';
+            document.getElementById('questionTopic').value = 'Phrasal Verbs';
+            document.getElementById('questionText').value = '';
+            document.getElementById('option0').value = '';
+            document.getElementById('option1').value = '';
+            document.getElementById('option2').value = '';
+            document.getElementById('option3').value = '';
+            document.getElementById('correctAnswer').value = '0';
+            document.getElementById('questionForm').style.display = 'block';
+            document.getElementById('questionForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Edit question
+        function editQuestion(index) {
+            editingQuestionIndex = index;
+            const q = questions[index];
+            document.getElementById('formTitle').textContent = 'Edit Question';
+            document.getElementById('questionTopic').value = q.topic;
+            document.getElementById('questionText').value = q.question;
+            document.getElementById('option0').value = q.options[0];
+            document.getElementById('option1').value = q.options[1];
+            document.getElementById('option2').value = q.options[2];
+            document.getElementById('option3').value = q.options[3];
+            document.getElementById('correctAnswer').value = q.answer;
+            document.getElementById('questionForm').style.display = 'block';
+            document.getElementById('questionForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Delete question
+        function deleteQuestion(index) {
+            if (confirm('Are you sure you want to delete this question?')) {
+                questions.splice(index, 1);
+                updateStatistics();
+                populateTopicFilter();
+                filterQuestions();
+            }
+        }
+
+        // Save question
+        function saveQuestion() {
+            const topic = document.getElementById('questionTopic').value;
+            const question = document.getElementById('questionText').value.trim();
+            const options = [
+                document.getElementById('option0').value.trim(),
+                document.getElementById('option1').value.trim(),
+                document.getElementById('option2').value.trim(),
+                document.getElementById('option3').value.trim()
+            ];
+            const answer = parseInt(document.getElementById('correctAnswer').value);
+
+            // Validation
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+            if (options.some(opt => !opt)) {
+                alert('Please fill in all four options');
+                return;
+            }
+
+            const newQuestion = { topic, question, options, answer };
+
+            if (editingQuestionIndex >= 0) {
+                questions[editingQuestionIndex] = newQuestion;
+            } else {
+                questions.push(newQuestion);
+            }
+
+            updateStatistics();
+            populateTopicFilter();
+            cancelQuestionForm();
+            filterQuestions();
+        }
+
+        // Cancel question form
+        function cancelQuestionForm() {
+            document.getElementById('questionForm').style.display = 'none';
+            editingQuestionIndex = -1;
+        }
+
+        const questions = [
+            // Phrasal Verbs (expanded)
+            { topic: "Phrasal Verbs", question: "What does 'look up to' mean?", options: ["To search for information", "To admire and respect", "To look at the ceiling", "To improve"], answer: 1 },
+            { topic: "Phrasal Verbs", question: "Choose the correct phrasal verb: 'I need to ____ my notes before the exam.'", options: ["go over", "go on", "go off", "go out"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "'Put off' means:", options: ["To wear clothes", "To postpone", "To extinguish", "To start"], answer: 1 },
+            { topic: "Phrasal Verbs", question: "She ____ a great idea during the meeting.", options: ["came across", "came up with", "came over", "came down"], answer: 1 },
+            { topic: "Phrasal Verbs", question: "'Break down' can mean:", options: ["To destroy completely", "To stop working properly", "To divide into parts", "All of the above"], answer: 3 },
+            { topic: "Phrasal Verbs", question: "I need to ____ this application form.", options: ["fill in", "fill up", "fill out", "fill down"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "He ____ smoking five years ago.", options: ["gave up", "gave in", "gave away", "gave out"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "Can you ____ the children while I'm out?", options: ["look at", "look after", "look for", "look into"], answer: 1 },
+            { topic: "Phrasal Verbs", question: "The meeting was ____ until next week.", options: ["put off", "put on", "put up", "put down"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "I ____ an old friend at the mall yesterday.", options: ["came across", "came about", "came along", "came back"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "Please ____ the radio. I can't hear it.", options: ["turn up", "turn down", "turn off", "turn on"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "They want to ____ a new business.", options: ["set up", "set down", "set off", "set out"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "I'm ____ seeing you again.", options: ["looking forward to", "looking after", "looking into", "looking for"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "The plane will ____ at 6 PM.", options: ["take off", "take on", "take over", "take up"], answer: 0 },
+            { topic: "Phrasal Verbs", question: "She ____ her mother in appearance.", options: ["takes after", "takes off", "takes on", "takes over"], answer: 0 },
+            
+            // Past Perfect (expanded)
+            { topic: "Past Perfect", question: "By the time we arrived, the movie ____.", options: ["started", "has started", "had started", "was starting"], answer: 2 },
+            { topic: "Past Perfect", question: "She ____ her homework before she went out.", options: ["finished", "had finished", "has finished", "finishing"], answer: 1 },
+            { topic: "Past Perfect", question: "They were tired because they ____ all day.", options: ["worked", "had worked", "have worked", "working"], answer: 1 },
+            { topic: "Past Perfect", question: "I ____ never ____ such a beautiful place before.", options: ["have/seen", "had/saw", "had/seen", "has/seen"], answer: 2 },
+            { topic: "Past Perfect", question: "When I got to the station, the train ____.", options: ["already left", "had already left", "has already left", "leaves"], answer: 1 },
+            { topic: "Past Perfect", question: "After she ____ her studies, she found a job.", options: ["completed", "had completed", "has completed", "completes"], answer: 1 },
+            { topic: "Past Perfect", question: "He realized he ____ his wallet at home.", options: ["left", "had left", "has left", "leaving"], answer: 1 },
+            { topic: "Past Perfect", question: "Before they moved to Morocco, they ____ Arabic.", options: ["studied", "had studied", "have studied", "study"], answer: 1 },
+            { topic: "Past Perfect", question: "The show ____ when we arrived at the theater.", options: ["started", "had started", "has started", "starting"], answer: 1 },
+            { topic: "Past Perfect", question: "I couldn't send the email because I ____ my password.", options: ["forgot", "had forgotten", "have forgotten", "forget"], answer: 1 },
+            
+            // Simple Past (expanded)
+            { topic: "Simple Past", question: "Yesterday, I ____ to the market.", options: ["go", "went", "gone", "going"], answer: 1 },
+            { topic: "Simple Past", question: "She ____ a book last night.", options: ["read", "reads", "reading", "has read"], answer: 0 },
+            { topic: "Simple Past", question: "They ____ the game last week.", options: ["win", "won", "wins", "winning"], answer: 1 },
+            { topic: "Simple Past", question: "We ____ our grandparents last summer.", options: ["visit", "visited", "visiting", "have visited"], answer: 1 },
+            { topic: "Simple Past", question: "He ____ his keys yesterday.", options: ["lose", "lost", "loses", "losing"], answer: 1 },
+            { topic: "Simple Past", question: "I ____ breakfast at 7 AM this morning.", options: ["eat", "ate", "eaten", "eating"], answer: 1 },
+            { topic: "Simple Past", question: "The students ____ hard for the exam.", options: ["study", "studied", "studying", "studies"], answer: 1 },
+            { topic: "Simple Past", question: "We ____ to Paris last year.", options: ["travel", "traveled", "travelling", "travels"], answer: 1 },
+            { topic: "Simple Past", question: "She ____ me a present for my birthday.", options: ["give", "gave", "given", "giving"], answer: 1 },
+            { topic: "Simple Past", question: "They ____ at the hotel for two nights.", options: ["stay", "stayed", "staying", "stays"], answer: 1 },
+            
+            // Cause/Effect (expanded)
+            { topic: "Cause/Effect", question: "He studied hard; ____, he passed the exam.", options: ["however", "therefore", "although", "despite"], answer: 1 },
+            { topic: "Cause/Effect", question: "____ the rain, we went for a walk.", options: ["Because", "Due to", "Despite", "Since"], answer: 2 },
+            { topic: "Cause/Effect", question: "She was late ____ the traffic jam.", options: ["because", "because of", "so", "therefore"], answer: 1 },
+            { topic: "Cause/Effect", question: "The match was cancelled ____ bad weather.", options: ["owing to", "although", "however", "but"], answer: 0 },
+            { topic: "Cause/Effect", question: "He didn't study; ____, he failed.", options: ["despite", "as a result", "although", "even though"], answer: 1 },
+            { topic: "Cause/Effect", question: "The roads were icy; ____, there were many accidents.", options: ["however", "consequently", "despite", "although"], answer: 1 },
+            { topic: "Cause/Effect", question: "____ his injury, he continued playing.", options: ["Because of", "Due to", "In spite of", "Therefore"], answer: 2 },
+            { topic: "Cause/Effect", question: "She succeeded ____ her hard work.", options: ["because", "thanks to", "so", "therefore"], answer: 1 },
+            { topic: "Cause/Effect", question: "It was raining; ____, we stayed inside.", options: ["however", "thus", "although", "despite"], answer: 1 },
+            { topic: "Cause/Effect", question: "He lost his job ____ he was always late.", options: ["because", "because of", "despite", "although"], answer: 0 },
+            
+            // Gerund/Infinitive (greatly expanded)
+            { topic: "Gerund/Infinitive", question: "I enjoy ____ books.", options: ["read", "reading", "to read", "reads"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "She decided ____ to Paris.", options: ["go", "going", "to go", "gone"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "They avoid ____ fast food.", options: ["eat", "eating", "to eat", "eaten"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "He promised ____ on time.", options: ["arrive", "arriving", "to arrive", "arrived"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "I can't stand ____ in queues.", options: ["wait", "waiting", "to wait", "waited"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "She hopes ____ the exam.", options: ["pass", "passing", "to pass", "passed"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "We finished ____ the project.", options: ["do", "doing", "to do", "done"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "He agreed ____ us.", options: ["help", "helping", "to help", "helped"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "I don't mind ____ here.", options: ["wait", "waiting", "to wait", "waited"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "They plan ____ a new house.", options: ["buy", "buying", "to buy", "bought"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "She keeps ____ the same mistake.", options: ["make", "making", "to make", "made"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "I would like ____ you.", options: ["see", "seeing", "to see", "saw"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "He suggested ____ to the cinema.", options: ["go", "going", "to go", "gone"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "We expect ____ early.", options: ["arrive", "arriving", "to arrive", "arrived"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "She admitted ____ the window.", options: ["break", "breaking", "to break", "broke"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "They refuse ____ the rules.", options: ["follow", "following", "to follow", "followed"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "I practiced ____ the piano.", options: ["play", "playing", "to play", "played"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "He offered ____ me home.", options: ["drive", "driving", "to drive", "drove"], answer: 2 },
+            { topic: "Gerund/Infinitive", question: "We deny ____ anything wrong.", options: ["do", "doing", "to do", "did"], answer: 1 },
+            { topic: "Gerund/Infinitive", question: "She wants ____ a doctor.", options: ["become", "becoming", "to become", "became"], answer: 2 },
+            
+            // Compound Adjectives (expanded)
+            { topic: "Compound Adjectives", question: "A 'well-known' person is:", options: ["Famous", "Rich", "Unknown", "Poor"], answer: 0 },
+            { topic: "Compound Adjectives", question: "A ____ solution is needed quickly.", options: ["long-term", "long-lasting", "short-term", "well-made"], answer: 2 },
+            { topic: "Compound Adjectives", question: "'Part-time' work means:", options: ["Full working hours", "Less than full hours", "Overtime work", "Night shift"], answer: 1 },
+            { topic: "Compound Adjectives", question: "A 'five-star' hotel is:", options: ["Very cheap", "Very expensive and luxurious", "Small", "Dirty"], answer: 1 },
+            { topic: "Compound Adjectives", question: "An 'open-minded' person is:", options: ["Willing to consider new ideas", "Stubborn", "Closed to suggestions", "Angry"], answer: 0 },
+            { topic: "Compound Adjectives", question: "A 'self-employed' person:", options: ["Works for someone else", "Works for themselves", "Is unemployed", "Is retired"], answer: 1 },
+            { topic: "Compound Adjectives", question: "A 'brand-new' car is:", options: ["Used", "Old", "Completely new", "Broken"], answer: 2 },
+            { topic: "Compound Adjectives", question: "A 'well-behaved' child is:", options: ["Naughty", "Polite and good", "Loud", "Sleepy"], answer: 1 },
+            { topic: "Compound Adjectives", question: "A 'home-made' cake is:", options: ["From a bakery", "Made at home", "Bought from a shop", "Frozen"], answer: 1 },
+            { topic: "Compound Adjectives", question: "A 'full-time' student:", options: ["Studies occasionally", "Studies part of the day", "Studies all day", "Doesn't study"], answer: 2 },
+            
+            // Collocations (greatly expanded)
+            { topic: "Collocations", question: "We say 'make a ____':", options: ["homework", "mistake", "housework", "bed"], answer: 1 },
+            { topic: "Collocations", question: "'____ attention' is the correct collocation:", options: ["Make", "Do", "Pay", "Give"], answer: 2 },
+            { topic: "Collocations", question: "You 'do' your ____:", options: ["homework", "bed", "decision", "mind"], answer: 0 },
+            { topic: "Collocations", question: "'Take a ____' means to capture an image:", options: ["picture", "homework", "decision", "rest"], answer: 0 },
+            { topic: "Collocations", question: "We say '____ a phone call':", options: ["do", "make", "have", "take"], answer: 1 },
+            { topic: "Collocations", question: "'____ a chance' means to take a risk:", options: ["make", "do", "have", "take"], answer: 3 },
+            { topic: "Collocations", question: "We '____ a favor' for someone:", options: ["make", "do", "give", "take"], answer: 1 },
+            { topic: "Collocations", question: "'____ damage' means to cause harm:", options: ["make", "do", "have", "take"], answer: 1 },
+            { topic: "Collocations", question: "We '____ an appointment':", options: ["make", "do", "have", "get"], answer: 0 },
+            { topic: "Collocations", question: "'____ progress' means to improve:", options: ["make", "do", "have", "take"], answer: 0 },
+            { topic: "Collocations", question: "We '____ a nap' when we're tired:", options: ["make", "do", "have", "take"], answer: 3 },
+            { topic: "Collocations", question: "'____ a seat' means to sit down:", options: ["make", "do", "have", "take"], answer: 3 },
+            { topic: "Collocations", question: "We '____ business' with companies:", options: ["make", "do", "have", "take"], answer: 1 },
+            { topic: "Collocations", question: "'____ an effort' means to try hard:", options: ["make", "do", "have", "take"], answer: 0 },
+            { topic: "Collocations", question: "We '____ a bath' to get clean:", options: ["make", "do", "have", "take"], answer: 2 },
+            
+            // Prefixes (new topic from uploaded material)
+            { topic: "Prefixes", question: "'Bi-' as a prefix means:", options: ["One", "Two", "Three", "Four"], answer: 1 },
+            { topic: "Prefixes", question: "'Pre-' means:", options: ["After", "Before", "During", "Without"], answer: 1 },
+            { topic: "Prefixes", question: "A 'triangle' has ____ sides:", options: ["Two", "Three", "Four", "Five"], answer: 1 },
+            { topic: "Prefixes", question: "'Re-' as in 'rebuild' means:", options: ["Before", "Against", "Again", "Without"], answer: 2 },
+            { topic: "Prefixes", question: "'Un-' in 'unhappy' means:", options: ["Very", "Not", "Before", "Again"], answer: 1 },
+            { topic: "Prefixes", question: "The prefix 'multi-' means:", options: ["One", "Two", "Many", "None"], answer: 2 },
+            { topic: "Prefixes", question: "'Mono-' means:", options: ["One", "Two", "Three", "Many"], answer: 0 },
+            { topic: "Prefixes", question: "A 'pentagon' has ____ sides:", options: ["Three", "Four", "Five", "Six"], answer: 2 },
+            { topic: "Prefixes", question: "'Macro-' means:", options: ["Small", "Large", "Medium", "Tiny"], answer: 1 },
+            { topic: "Prefixes", question: "'Micro-' means:", options: ["Large", "Medium", "Small", "Huge"], answer: 2 },
+            
+            // Education Theme (expanded)
+            { topic: "Education", question: "Formal education is important because it:", options: ["Is expensive", "Provides structured learning", "Is optional", "Is boring"], answer: 1 },
+            { topic: "Education", question: "Lifelong learning means:", options: ["Studying only in childhood", "Continuous education throughout life", "University only", "Refusing to learn"], answer: 1 },
+            { topic: "Education", question: "Critical thinking in education helps students:", options: ["Memorize facts", "Analyze and evaluate information", "Copy others", "Avoid questions"], answer: 1 },
+            { topic: "Education", question: "Digital literacy is:", options: ["Reading books only", "Using technology effectively", "Avoiding computers", "Writing by hand"], answer: 1 },
+            { topic: "Education", question: "Collaborative learning involves:", options: ["Working alone always", "Working together with peers", "Competing against others", "Avoiding group work"], answer: 1 },
+            { topic: "Education", question: "The main purpose of homework is to:", options: ["Punish students", "Reinforce learning", "Waste time", "Keep students busy"], answer: 1 },
+            { topic: "Education", question: "A scholarship is:", options: ["A punishment", "Financial aid for students", "A type of exam", "A school building"], answer: 1 },
+            { topic: "Education", question: "Distance learning allows students to:", options: ["Only study in class", "Study from anywhere", "Avoid studying", "Study without teachers"], answer: 1 },
+            { topic: "Education", question: "Educational technology helps:", options: ["Replace teachers", "Enhance learning", "Make learning harder", "Waste time"], answer: 1 },
+            { topic: "Education", question: "A curriculum is:", options: ["A type of book", "A course of study", "A classroom", "A teacher"], answer: 1 },
+            
+            // Gifts of Youth (expanded)
+            { topic: "Gifts of Youth", question: "Energy and enthusiasm are gifts of youth that should be:", options: ["Wasted", "Used productively", "Ignored", "Hidden"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Young people can contribute to society by:", options: ["Remaining passive", "Volunteering and helping others", "Complaining only", "Avoiding responsibility"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Creativity in youth should be:", options: ["Suppressed", "Encouraged and nurtured", "Criticized", "Ignored"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Time management for young people is:", options: ["Unimportant", "A crucial life skill", "Impossible", "For adults only"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Youth is a time to:", options: ["Give up easily", "Learn and develop skills", "Stop trying", "Avoid challenges"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Young people should use their time to:", options: ["Procrastinate", "Build their future", "Waste opportunities", "Avoid responsibility"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Physical health in youth:", options: ["Doesn't matter", "Should be maintained", "Gets worse with exercise", "Is guaranteed forever"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Youth is the best time to:", options: ["Give up dreams", "Take risks and learn", "Avoid change", "Stop growing"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Resilience in youth means:", options: ["Giving up quickly", "Bouncing back from setbacks", "Avoiding challenges", "Being weak"], answer: 1 },
+            { topic: "Gifts of Youth", question: "Passion in youth should be:", options: ["Ignored", "Followed and developed", "Hidden", "Forgotten"], answer: 1 },
+            
+            // Cultural Issues and Values (expanded)
+            { topic: "Cultural Values", question: "Cultural diversity should be:", options: ["Rejected", "Celebrated and respected", "Ignored", "Feared"], answer: 1 },
+            { topic: "Cultural Values", question: "Tolerance in a multicultural society means:", options: ["Accepting only your culture", "Respecting different cultures", "Judging others", "Isolation"], answer: 1 },
+            { topic: "Cultural Values", question: "Preserving cultural heritage is important because:", options: ["It's expensive", "It connects us to our identity", "It's useless", "It divides people"], answer: 1 },
+            { topic: "Cultural Values", question: "Stereotypes about cultures are:", options: ["Always accurate", "Often misleading and harmful", "Helpful", "True"], answer: 1 },
+            { topic: "Cultural Values", question: "Intercultural communication requires:", options: ["Ignorance", "Open-mindedness and respect", "Prejudice", "Avoidance"], answer: 1 },
+            { topic: "Cultural Values", question: "Learning about other cultures helps us:", options: ["Become confused", "Broaden our perspective", "Lose our identity", "Become isolated"], answer: 1 },
+            { topic: "Cultural Values", question: "Cultural traditions should be:", options: ["Forgotten", "Preserved and passed down", "Rejected", "Changed completely"], answer: 1 },
+            { topic: "Cultural Values", question: "Respect for cultural differences means:", options: ["Ignoring them", "Valuing diversity", "Judging them", "Avoiding them"], answer: 1 },
+            { topic: "Cultural Values", question: "Cultural exchange programs help:", options: ["Create conflicts", "Build understanding", "Cause problems", "Waste time"], answer: 1 },
+            { topic: "Cultural Values", question: "A multicultural society is:", options: ["Problematic", "Enriching and diverse", "Impossible", "Dangerous"], answer: 1 }
+        ];
+
+        let students = [];
+        let bracket = [];
+        let currentRound = 0;
+        let currentMatchIndex = 0;
+        let player1Answer = null;
+        let player2Answer = null;
+        let usedQuestions = new Set();
+        let isTieBreaker = false;
+        let tieBreakerCount = 0;
+
+        function startTournament() {
+            const input = document.getElementById('studentInput').value.trim();
+            if (!input) {
+                alert('Please enter student names!');
+                return;
+            }
+
+            students = input.split('\n').map(s => s.trim()).filter(s => s);
+            
+            if (students.length < 2) {
+                alert('Please enter at least 2 students!');
+                return;
+            }
+
+            // Shuffle students randomly
+            students = students.sort(() => Math.random() - 0.5);
+            
+            // Initialize bracket
+            initializeBracket();
+            
+            // Show tournament screen
+            document.querySelector('.setup-screen').classList.remove('active');
+            document.querySelector('.tournament-screen').classList.add('active');
+            
+            renderBracket();
+        }
+
+        function initializeBracket() {
+            bracket = [];
+            const numRounds = Math.ceil(Math.log2(students.length));
+            
+            // Create rounds
+            for (let i = 0; i < numRounds; i++) {
+                bracket.push([]);
+            }
+            
+            // Fill first round
+            for (let i = 0; i < students.length; i += 2) {
+                if (i + 1 < students.length) {
+                    // Normal match with two students
+                    bracket[0].push({
+                        player1: students[i],
+                        player2: students[i + 1],
+                        winner: null
+                    });
+                } else {
+                    // Solo match for odd student
+                    bracket[0].push({
+                        player1: students[i],
+                        player2: null,
+                        winner: null,
+                        isSolo: true
+                    });
+                }
+            }
+        }
+
+        function renderBracket() {
+            const container = document.getElementById('bracketContainer');
+            container.innerHTML = '';
+            
+            const roundNames = ['Round 1', 'Quarter Finals', 'Semi Finals', 'Final'];
+            const startIndex = bracket.length === 3 ? 1 : 0;
+            
+            bracket.forEach((round, roundIndex) => {
+                const roundDiv = document.createElement('div');
+                roundDiv.className = 'round';
+                
+                const title = document.createElement('div');
+                title.className = 'round-title';
+                title.textContent = roundNames[roundIndex + startIndex] || `Round ${roundIndex + 1}`;
+                roundDiv.appendChild(title);
+                
+                round.forEach((match, matchIndex) => {
+                    const matchDiv = document.createElement('div');
+                    matchDiv.className = 'match';
+                    
+                    if (roundIndex === currentRound && matchIndex === currentMatchIndex) {
+                        matchDiv.classList.add('active');
+                    }
+                    
+                    if (match.isSolo) {
+                        // Solo match display
+                        const soloDiv = document.createElement('div');
+                        soloDiv.className = 'player';
+                        soloDiv.style.textAlign = 'center';
+                        soloDiv.style.fontWeight = 'bold';
+                        soloDiv.textContent = match.player1 + ' (Solo Challenge)';
+                        
+                        if (match.winner === match.player1) {
+                            soloDiv.classList.add('winner');
+                        } else if (match.winner === 'eliminated') {
+                            soloDiv.classList.add('loser');
+                            soloDiv.textContent = match.player1 + ' (Eliminated)';
+                        }
+                        
+                        matchDiv.appendChild(soloDiv);
+                    } else {
+                        // Normal two-player match
+                        const player1Div = document.createElement('div');
+                        player1Div.className = 'player';
+                        player1Div.textContent = match.player1 || 'TBD';
+                        if (match.winner === match.player1 && match.winner) {
+                            player1Div.classList.add('winner');
+                        } else if (match.winner && match.winner !== match.player1) {
+                            player1Div.classList.add('loser');
+                        }
+                        
+                        const player2Div = document.createElement('div');
+                        player2Div.className = 'player';
+                        player2Div.textContent = match.player2 || 'TBD';
+                        if (match.winner === match.player2 && match.winner) {
+                            player2Div.classList.add('winner');
+                        } else if (match.winner && match.winner !== match.player2) {
+                            player2Div.classList.add('loser');
+                        }
+                        
+                        matchDiv.appendChild(player1Div);
+                        matchDiv.appendChild(player2Div);
+                    }
+                    
+                    roundDiv.appendChild(matchDiv);
+                });
+                
+                container.appendChild(roundDiv);
+            });
+        }
+
+        function startNextBattle() {
+            const currentMatch = bracket[currentRound][currentMatchIndex];
+            
+            if (!currentMatch.player1) {
+                alert('Waiting for previous matches to complete!');
+                return;
+            }
+            
+            // Check if it's a solo match
+            if (currentMatch.isSolo) {
+                // Show solo battle
+                document.querySelector('.tournament-screen').classList.remove('active');
+                document.querySelector('.battle-screen').classList.add('active');
+                renderSoloBattle(currentMatch);
+            } else {
+                // Check if both players are available
+                if (!currentMatch.player2) {
+                    alert('Waiting for previous matches to complete!');
+                    return;
+                }
+                
+                // Show round announcement first
+                if (currentMatchIndex === 0 && !isTieBreaker) {
+                    showRoundAnnouncement();
+                } else {
+                    // Show battle screen
+                    document.querySelector('.tournament-screen').classList.remove('active');
+                    document.querySelector('.battle-screen').classList.add('active');
+                    
+                    renderBattle(currentMatch);
+                }
+            }
+        }
+
+        function showRoundAnnouncement() {
+            const roundNames = ['Round 1', 'Quarter Finals', 'Semi Finals', 'Final'];
+            const startIndex = bracket.length === 3 ? 1 : 0;
+            const roundName = roundNames[currentRound + startIndex] || `Round ${currentRound + 1}`;
+            
+            document.querySelector('.tournament-screen').classList.remove('active');
+            document.querySelector('.battle-screen').classList.add('active');
+            
+            const battleArea = document.getElementById('battleArea');
+            battleArea.style.gridTemplateColumns = '1fr';
+            battleArea.style.justifyItems = 'center';
+            battleArea.innerHTML = `
+                <div class="winner-announcement" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); max-width: 600px; width: 100%;">
+                    <div style="font-size: 4em; margin-bottom: 20px;">🏁</div>
+                    <div style="font-size: 2em;">${roundName}</div>
+                    <div style="font-size: 1.2em; margin-top: 20px;">Get Ready!</div>
+                </div>
+            `;
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            
+            setTimeout(() => {
+                battleArea.style.gridTemplateColumns = '1fr 1fr';
+                battleArea.style.justifyItems = '';
+                const currentMatch = bracket[currentRound][currentMatchIndex];
+                renderBattle(currentMatch);
+                document.getElementById('submitBtn').style.display = 'block';
+            }, 2500);
+        }
+
+        function getRandomQuestion() {
+            let question;
+            let attempts = 0;
+            do {
+                question = questions[Math.floor(Math.random() * questions.length)];
+                attempts++;
+            } while (usedQuestions.has(question.question) && attempts < 50);
+            
+            usedQuestions.add(question.question);
+            return question;
+        }
+
+        function renderBattle(match) {
+            const roundNames = ['Round 1', 'Quarter Finals', 'Semi Finals', 'Final'];
+            const startIndex = bracket.length === 3 ? 1 : 0;
+            let roundTitle = roundNames[currentRound + startIndex] || `Round ${currentRound + 1}`;
+            
+            if (isTieBreaker) {
+                roundTitle += ` - TIE BREAKER ${tieBreakerCount}`;
+            }
+            
+            document.getElementById('roundTitle').textContent = roundTitle;
+            
+            const battleArea = document.getElementById('battleArea');
+            battleArea.innerHTML = '';
+            battleArea.style.gridTemplateColumns = '1fr 1fr';
+            battleArea.style.justifyItems = '';
+            
+            player1Answer = null;
+            player2Answer = null;
+            
+            // Add VS divider
+            const vsDiv = document.createElement('div');
+            vsDiv.className = 'vs-divider';
+            vsDiv.textContent = 'VS';
+            battleArea.appendChild(vsDiv);
+            
+            // Player 1
+            const player1Div = createContestantDiv(match.player1, 1);
+            battleArea.appendChild(player1Div);
+            
+            // Player 2
+            const player2Div = createContestantDiv(match.player2, 2);
+            battleArea.appendChild(player2Div);
+        }
+
+        function renderSoloBattle(match) {
+            const roundNames = ['Round 1', 'Quarter Finals', 'Semi Finals', 'Final'];
+            const startIndex = bracket.length === 3 ? 1 : 0;
+            let roundTitle = roundNames[currentRound + startIndex] || `Round ${currentRound + 1}`;
+            roundTitle += ' - SOLO CHALLENGE';
+            
+            document.getElementById('roundTitle').textContent = roundTitle;
+            
+            const battleArea = document.getElementById('battleArea');
+            battleArea.innerHTML = '';
+            battleArea.style.gridTemplateColumns = '1fr';
+            battleArea.style.justifyItems = 'center';
+            
+            player1Answer = null;
+            player2Answer = null; // Not used but kept for consistency
+            
+            // Solo player
+            const playerDiv = createContestantDiv(match.player1, 1);
+            playerDiv.style.maxWidth = '600px';
+            playerDiv.style.width = '100%';
+            battleArea.appendChild(playerDiv);
+            
+            // Update submit button text
+            document.getElementById('submitBtn').textContent = 'Submit Answer';
+        }
+
+        function createContestantDiv(playerName, playerNum) {
+            const question = getRandomQuestion();
+            
+            const div = document.createElement('div');
+            div.className = 'contestant';
+            
+            const heading = document.createElement('h3');
+            heading.textContent = playerName;
+            div.appendChild(heading);
+            
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card';
+            
+            const topicBadge = document.createElement('div');
+            topicBadge.className = 'topic-badge';
+            topicBadge.textContent = question.topic;
+            questionCard.appendChild(topicBadge);
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = question.question;
+            questionCard.appendChild(questionText);
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectAnswer(playerNum, index, optionDiv);
+                optionsDiv.appendChild(optionDiv);
+            });
+            
+            questionCard.appendChild(optionsDiv);
+            div.appendChild(questionCard);
+            
+            // Store question data
+            div.dataset.correctAnswer = question.answer;
+            
+            return div;
+        }
+
+        function selectAnswer(playerNum, answerIndex, optionElement) {
+            // Remove previous selections
+            const contestant = optionElement.closest('.contestant');
+            contestant.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Mark new selection
+            optionElement.classList.add('selected');
+            
+            if (playerNum === 1) {
+                player1Answer = answerIndex;
+            } else {
+                player2Answer = answerIndex;
+            }
+        }
+
+        function submitAnswers() {
+            const currentMatch = bracket[currentRound][currentMatchIndex];
+            
+            // Handle solo match
+            if (currentMatch.isSolo) {
+                if (player1Answer === null) {
+                    alert('Please answer the question before submitting!');
+                    return;
+                }
+                
+                const contestant = document.querySelector('.contestant');
+                const correctAnswer = parseInt(contestant.dataset.correctAnswer);
+                const isCorrect = player1Answer === correctAnswer;
+                
+                // Show correct/incorrect
+                showResults(contestant, player1Answer, correctAnswer, isCorrect);
+                
+                setTimeout(() => {
+                    if (isCorrect) {
+                        // Player qualifies
+                        announceSoloWinner(currentMatch.player1, true);
+                    } else {
+                        // Player is eliminated
+                        announceSoloWinner(currentMatch.player1, false);
+                    }
+                }, 2000);
+                
+                return;
+            }
+            
+            // Normal two-player match
+            if (player1Answer === null || player2Answer === null) {
+                alert('Both players must answer before submitting!');
+                return;
+            }
+            
+            const contestants = document.querySelectorAll('.contestant');
+            const correctAnswer1 = parseInt(contestants[0].dataset.correctAnswer);
+            const correctAnswer2 = parseInt(contestants[1].dataset.correctAnswer);
+            
+            const player1Correct = player1Answer === correctAnswer1;
+            const player2Correct = player2Answer === correctAnswer2;
+            
+            // Show correct/incorrect
+            showResults(contestants[0], player1Answer, correctAnswer1, player1Correct);
+            showResults(contestants[1], player2Answer, correctAnswer2, player2Correct);
+            
+            // Determine winner
+            setTimeout(() => {
+                let winner;
+                
+                if (player1Correct && !player2Correct) {
+                    winner = currentMatch.player1;
+                    announceWinner(winner, currentMatch);
+                } else if (player2Correct && !player1Correct) {
+                    winner = currentMatch.player2;
+                    announceWinner(winner, currentMatch);
+                } else {
+                    // Both correct OR both wrong - TIE BREAKER!
+                    isTieBreaker = true;
+                    tieBreakerCount++;
+                    showTieBreakerMessage(player1Correct && player2Correct);
+                }
+            }, 2000);
+        }
+
+        function showResults(contestant, selectedAnswer, correctAnswer, isCorrect) {
+            const options = contestant.querySelectorAll('.option');
+            options[correctAnswer].classList.add('correct');
+            
+            if (!isCorrect) {
+                options[selectedAnswer].classList.add('incorrect');
+            }
+        }
+
+        function showTieBreakerMessage(bothCorrect) {
+            const battleArea = document.getElementById('battleArea');
+            
+            let message, emoji, bgColor;
+            if (bothCorrect) {
+                message = "Both answered correctly! New questions coming...";
+                emoji = "⚡";
+                bgColor = "linear-gradient(135deg, #4CAF50 0%, #45a049 100%)";
+            } else {
+                message = "Both answered incorrectly! Another chance with new questions...";
+                emoji = "🔄";
+                bgColor = "linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%)";
+            }
+            
+            battleArea.style.gridTemplateColumns = '1fr';
+            battleArea.style.justifyItems = 'center';
+            battleArea.innerHTML = `
+                <div class="winner-announcement" style="background: ${bgColor}; max-width: 600px; width: 100%;">
+                    <div style="font-size: 3em; margin-bottom: 10px;">${emoji}</div>
+                    <div style="font-size: 1.5em;">TIE BREAKER - Round ${tieBreakerCount}!</div>
+                    <div style="font-size: 1em; margin-top: 10px;">${message}</div>
+                </div>
+            `;
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            
+            setTimeout(() => {
+                battleArea.style.gridTemplateColumns = '1fr 1fr';
+                battleArea.style.justifyItems = '';
+                const currentMatch = bracket[currentRound][currentMatchIndex];
+                renderBattle(currentMatch);
+                document.getElementById('submitBtn').style.display = 'block';
+            }, 2500);
+        }
+
+        function announceWinner(winner, match) {
+            match.winner = winner;
+            
+            // Reset tie-breaker state
+            isTieBreaker = false;
+            tieBreakerCount = 0;
+            
+            const battleArea = document.getElementById('battleArea');
+            battleArea.style.gridTemplateColumns = '1fr';
+            battleArea.style.justifyItems = 'center';
+            battleArea.innerHTML = `
+                <div class="winner-announcement" style="max-width: 600px; width: 100%;">
+                    <div class="trophy">🏆</div>
+                    <div>${winner} Wins!</div>
+                </div>
+            `;
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            
+            setTimeout(() => {
+                advanceTournament(winner);
+            }, 3000);
+        }
+
+        function announceSoloWinner(player, qualified) {
+            const currentMatch = bracket[currentRound][currentMatchIndex];
+            
+            const battleArea = document.getElementById('battleArea');
+            battleArea.style.gridTemplateColumns = '1fr';
+            battleArea.style.justifyItems = 'center';
+            
+            if (qualified) {
+                // Player qualified
+                currentMatch.winner = player;
+                battleArea.innerHTML = `
+                    <div class="winner-announcement" style="max-width: 600px; width: 100%; background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                        <div class="trophy">✅</div>
+                        <div>${player} Qualifies!</div>
+                        <div style="font-size: 0.8em; margin-top: 10px;">Correct Answer - Moving to Next Round</div>
+                    </div>
+                `;
+            } else {
+                // Player eliminated
+                currentMatch.winner = 'eliminated';
+                battleArea.innerHTML = `
+                    <div class="winner-announcement" style="max-width: 600px; width: 100%; background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);">
+                        <div class="trophy">❌</div>
+                        <div>${player} is Eliminated</div>
+                        <div style="font-size: 0.8em; margin-top: 10px;">Incorrect Answer - Better Luck Next Time</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            
+            setTimeout(() => {
+                advanceTournament(qualified ? player : null);
+            }, 3000);
+        }
+
+        function advanceTournament(winner) {
+            currentMatchIndex++;
+            
+            // Check if round is complete
+            if (currentMatchIndex >= bracket[currentRound].length) {
+                // Move to next round
+                currentRound++;
+                currentMatchIndex = 0;
+                
+                // Create next round matches
+                if (currentRound < bracket.length) {
+                    const prevRound = bracket[currentRound - 1];
+                    const winners = [];
+                    
+                    // Collect all winners from previous round
+                    for (let i = 0; i < prevRound.length; i++) {
+                        if (prevRound[i].winner && prevRound[i].winner !== 'eliminated') {
+                            winners.push(prevRound[i].winner);
+                        }
+                    }
+                    
+                    // Create matches for next round
+                    for (let i = 0; i < winners.length; i += 2) {
+                        if (i + 1 < winners.length) {
+                            // Normal match
+                            bracket[currentRound].push({
+                                player1: winners[i],
+                                player2: winners[i + 1],
+                                winner: null
+                            });
+                        } else {
+                            // Solo match if odd number of winners
+                            bracket[currentRound].push({
+                                player1: winners[i],
+                                player2: null,
+                                winner: null,
+                                isSolo: true
+                            });
+                        }
+                    }
+                }
+            }
+            
+            // Check if tournament is complete
+            if (currentRound >= bracket.length) {
+                showFinalWinner(winner);
+                return;
+            }
+            
+            // Return to bracket view
+            document.querySelector('.battle-screen').classList.remove('active');
+            document.querySelector('.tournament-screen').classList.add('active');
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('submitBtn').textContent = 'Submit Answers';
+            
+            renderBracket();
+        }
+
+        function showFinalWinner(winner) {
+            document.querySelector('.battle-screen').classList.remove('active');
+            document.querySelector('.tournament-screen').classList.add('active');
+            
+            renderBracket();
+            
+            // Determine top 3 finishers
+            const finalRound = bracket[bracket.length - 1][0];
+            const semiRound = bracket.length > 1 ? bracket[bracket.length - 2] : null;
+            
+            const champion = winner;
+            const secondPlace = finalRound.player1 === winner ? finalRound.player2 : finalRound.player1;
+            
+            // Find third place (losers from semi-finals, excluding second place)
+            let thirdPlace = '';
+            if (semiRound && semiRound.length >= 2) {
+                const semiFinalLosers = [];
+                semiRound.forEach(match => {
+                    if (match.player1 && match.player2) {
+                        const loser = match.winner === match.player1 ? match.player2 : match.player1;
+                        if (loser !== secondPlace) {
+                            semiFinalLosers.push(loser);
+                        }
+                    }
+                });
+                thirdPlace = semiFinalLosers[0] || '';
+            }
+            
+            const container = document.getElementById('bracketContainer');
+            const announcement = document.createElement('div');
+            announcement.innerHTML = `
+                <div class="winner-announcement" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); margin-bottom: 20px;">
+                    <div class="trophy">🏆</div>
+                    <div style="font-size: 2em; margin-bottom: 10px;">Tournament Champion</div>
+                    <div style="font-size: 2.5em; font-weight: bold;">${champion}!</div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 30px;">
+                    <div style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); padding: 20px; border-radius: 10px; text-align: center; min-width: 200px;">
+                        <div style="font-size: 3em;">🥇</div>
+                        <div style="font-size: 1.2em; font-weight: bold; margin-top: 10px;">1st Place</div>
+                        <div style="font-size: 1.5em; margin-top: 5px;">${champion}</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #C0C0C0 0%, #A8A8A8 100%); padding: 20px; border-radius: 10px; text-align: center; min-width: 200px;">
+                        <div style="font-size: 3em;">🥈</div>
+                        <div style="font-size: 1.2em; font-weight: bold; margin-top: 10px;">2nd Place</div>
+                        <div style="font-size: 1.5em; margin-top: 5px;">${secondPlace}</div>
+                    </div>
+                    ${thirdPlace ? `
+                    <div style="background: linear-gradient(135deg, #CD7F32 0%, #B87333 100%); padding: 20px; border-radius: 10px; text-align: center; min-width: 200px; color: white;">
+                        <div style="font-size: 3em;">🥉</div>
+                        <div style="font-size: 1.2em; font-weight: bold; margin-top: 10px;">3rd Place</div>
+                        <div style="font-size: 1.5em; margin-top: 5px;">${thirdPlace}</div>
+                    </div>` : ''}
+                </div>
+            `;
+            container.parentElement.insertBefore(announcement, container);
+            
+            document.getElementById('nextBattleBtn').style.display = 'none';
+        }
+
+        function resetTournament() {
+            if (confirm('Are you sure you want to reset the tournament?')) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
